@@ -1,110 +1,166 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class boxStationController : MonoBehaviour
 {
-    [Header("order data")]
+    [Header("Order Data")]
     [SerializeField] private orderRequirements orderRequirements;
-    
-    [Header("station panels")]
+    [SerializeField] private playerUpgrades playerUpgrades;
+
+    [Header("Station Panels")]
     [SerializeField] private GameObject boxStationPanel;
     [SerializeField] private GameObject protectionStationPanel;
-    
-    [Header("station buttons")]
+
+    [Header("Box Options - Smallest to Largest")]
+    [SerializeField] private Button[] boxOptionButtons;
+
+    [Header("Work Area")]
+    [SerializeField] private Image placedBox;
     [SerializeField] private Button nextStationButton;
 
-    [Header("result popup")]
+    [Header("Result Popup")]
     [SerializeField] private GameObject boxResultPopup;
-    [SerializeField] private TMPro.TMP_Text resultText;
-    
-    [Header("station results")] public bool boxStationCorrect;
+    [SerializeField] private TMP_Text resultText;
+
+    [Header("Station Results")]
+    public bool boxStationCorrect;
 
     private string selectedBoxSize;
+    private bool dragInProgress;
+    private bool stationCompleted;
 
     private void Awake()
     {
-        boxResultPopup.SetActive(false);
-        
-        // player cant continue until they place a box
-        nextStationButton.gameObject.SetActive(false);
-        
-        // connect next button to station transition
         nextStationButton.onClick.AddListener(goToNextStation);
+
+        resetStation();
     }
 
-    public void beginBoxDrag()
+    private void OnEnable()
     {
-        // clear previous selection when player tries a diff box
+        refreshAvailableBoxes();
+    }
+
+    public void refreshAvailableBoxes()
+    {
+        int availableOptions = Mathf.Clamp(
+            playerUpgrades.boxStationLevel, 1, 4);
+
+        for (int i = 0; i < boxOptionButtons.Length; i++)
+        {
+            boxOptionButtons[i].interactable =
+            i < availableOptions;
+        }
+    }
+
+    public bool beginBoxDrag()
+    {
+        // Prevent simultaneous drags and completed station input.
+        if (dragInProgress || stationCompleted)
+        {
+            return false;
+        }
+
+        dragInProgress = true;
         selectedBoxSize = null;
+
         nextStationButton.gameObject.SetActive(false);
+
+        return true;
     }
 
     public void placeBox(string boxSize)
     {
-        // remember what box the player placed
+        dragInProgress = false;
         selectedBoxSize = boxSize;
-        
-        // allow player to continue
+
         nextStationButton.gameObject.SetActive(true);
     }
 
     public void cancelBoxPlacement()
     {
-        // no valid box is placed
+        dragInProgress = false;
         selectedBoxSize = null;
+
         nextStationButton.gameObject.SetActive(false);
+    }
+
+    public void resetStation()
+    {
+        selectedBoxSize = null;
+        dragInProgress = false;
+        stationCompleted = false;
+        boxStationCorrect = false;
+
+        placedBox.gameObject.SetActive(false);
+        boxResultPopup.SetActive(false);
+        nextStationButton.gameObject.SetActive(false);
+
+        protectionStationPanel.SetActive(false);
+        boxStationPanel.SetActive(true);
+
+        refreshAvailableBoxes();
     }
 
     public void goToNextStation()
     {
-        Handheld.Vibrate();
-        // dont allow progression without a box
-        if (string.IsNullOrEmpty(selectedBoxSize))
+        if (string.IsNullOrEmpty(selectedBoxSize)
+            || dragInProgress
+            || stationCompleted)
         {
             return;
-            Debug.Log("NO BOX");
-            Handheld.Vibrate();
         }
-        
-        // check selected box against order
+
         switch (selectedBoxSize)
         {
             case "small":
-                boxStationCorrect = orderRequirements.box.smallBox;
+                boxStationCorrect =
+                orderRequirements.box.smallBox;
                 break;
-            
+
             case "medium":
-                boxStationCorrect = orderRequirements.box.mediumBox;
+                boxStationCorrect =
+                orderRequirements.box.mediumBox;
                 break;
-            
+
             case "large":
-                boxStationCorrect = orderRequirements.box.largeBox;
+                boxStationCorrect =
+                orderRequirements.box.largeBox;
                 break;
-            
+
             case "extraLarge":
-                boxStationCorrect = orderRequirements.box.extraLargeBox;
+                boxStationCorrect =
+                orderRequirements.box.extraLargeBox;
                 break;
-            
+
             default:
                 boxStationCorrect = false;
                 break;
         }
-        
-        Debug.Log("Box station correct" + boxStationCorrect);
 
-        if (boxStationCorrect)
-        {
-            resultText.text = "SUCCESS!";
-        }
-        else
-        {
-            resultText.text = "FAIL!";
-        }
+        stationCompleted = true;
 
-        boxResultPopup.SetActive(true);
-        
-        // move from box station to protection station
+        Debug.Log("Box selected: " + selectedBoxSize);
+        Debug.Log("Box correct: " + boxStationCorrect);
+
+        // Store feedback for debugging.
+        // Full results will be displayed after postage.
+        resultText.text = boxStationCorrect
+        ? "Correct box"
+        : "Incorrect box";
+
+        nextStationButton.gameObject.SetActive(false);
         boxStationPanel.SetActive(false);
         protectionStationPanel.SetActive(true);
+    }
+
+    private void OnDestroy()
+    {
+        if (nextStationButton != null)
+        {
+            nextStationButton.onClick.RemoveListener(
+                goToNextStation);
+        }
     }
 }

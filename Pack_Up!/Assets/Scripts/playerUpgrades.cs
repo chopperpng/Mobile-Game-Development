@@ -4,15 +4,15 @@ public class playerUpgrades : MonoBehaviour
 {
     [Header("station upgrade levels")]
 
-    [Min(1)]
-    public int boxStationLevel = 4;
-    
-    [Min(1)]
-    public int protectionStationLevel = 4;
-    
-    [Min(1)]
-    public int tapeStationLevel = 4;
-    
-    [Min(1)]
-    public int postageStationLevel = 4;
+    [Range(1, 4)]
+    public int boxStationLevel = 1;
+
+    [Range(1, 4)]
+    public int protectionStationLevel = 1;
+
+    [Range(1, 4)]
+    public int tapeStationLevel = 1;
+
+    [Range(1, 4)]
+    public int postageStationLevel = 1;
 }

@@ -149,8 +149,12 @@ public class orderGenerator : MonoBehaviour
 
     private void generateLabels()
     {
-        // each label has a 50/50 chance
-        orderRequirements.postage.fragileLabel = Random.value < 0.5f;
-        orderRequirements.postage.thisWayUpLabel = Random.value < 0.5f;
+        orderRequirements.postage.fragileLabel =
+            playerUpgrades.postageStationLevel >= 3
+            && Random.value < 0.5f;
+
+        orderRequirements.postage.thisWayUpLabel =
+            playerUpgrades.postageStationLevel >= 4
+            && Random.value < 0.5f;
     }
 }
