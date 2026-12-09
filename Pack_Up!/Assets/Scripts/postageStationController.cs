@@ -11,6 +11,10 @@ public class postageStationController : MonoBehaviour
     [Header("Previous Station")]
     [SerializeField] private tapeStationController tapeController;
 
+    [Header("Game Flow")]
+    [SerializeField]
+    private gameplayController gameController;
+
     [Header("Station Panels")]
     [SerializeField] private GameObject parcelResultPanel;
 
@@ -353,8 +357,6 @@ public class postageStationController : MonoBehaviour
         // Temporary transition to the results screen.
         // Full parcel grading will be implemented next.
 
-        gameObject.SetActive(false);
-
-        parcelResultPanel.SetActive(true);
+        gameController.completeParcel();
     }
 }

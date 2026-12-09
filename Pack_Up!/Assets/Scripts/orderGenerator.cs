@@ -6,10 +6,6 @@ public class orderGenerator : MonoBehaviour
     [SerializeField] private playerUpgrades playerUpgrades; // lets script see station levels
     [SerializeField] private orderRequirements orderRequirements; // lets script write item requirements
 
-    private void Awake()
-    {
-        generateOrder(); // to stop orders clashing
-    }
 
     public void generateOrder()
     {

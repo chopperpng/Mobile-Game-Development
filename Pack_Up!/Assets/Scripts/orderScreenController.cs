@@ -8,26 +8,9 @@ public class orderScreenController : MonoBehaviour
     [SerializeField] private orderRequirements orderRequirements;
     
     [Header("order screen UI")]
-    [SerializeField] private GameObject orderPanel;
     [SerializeField] private TMP_Text requirementsText;
-    [SerializeField] private Button beginPackingButton;
 
-    [Header("packing screen UI")]
-    [SerializeField] private GameObject packingStationPanel;
-    [SerializeField] private Button orderTicketButton;
-
-    private void Start()
-    {
-        DisplayRequirements();
-
-        beginPackingButton.onClick.AddListener(beginPacking);
-        orderTicketButton.onClick.AddListener(ToggleOrderTicket);
-
-        orderTicketButton.gameObject.SetActive(false);
-        packingStationPanel.SetActive(false);
-    }
-
-    private void DisplayRequirements()
+    public void DisplayRequirements()
     {
         string labels = "";
 
@@ -95,18 +78,5 @@ public class orderScreenController : MonoBehaviour
         if (orderRequirements.postage.expressPostage) return "Express";
         
         return "Not selected";
-    }
-
-    private void beginPacking()
-    {
-        orderPanel.SetActive(false);
-        beginPackingButton.gameObject.SetActive(false);
-        orderTicketButton.gameObject.SetActive(true);
-        packingStationPanel.SetActive(true);
-    }
-
-    private void ToggleOrderTicket()
-    {
-        orderPanel.SetActive(!orderPanel.activeSelf);
     }
 }
