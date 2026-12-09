@@ -55,6 +55,12 @@ public class gameplayController : MonoBehaviour
     [SerializeField] private Button dayActionButton;
     [SerializeField] private TMP_Text dayActionText;
 
+    [Header("Upgrade Shop")]
+    [SerializeField] private stationUpgradeShop upgradeShop;
+
+    [Header("Mobile Feedback")]
+    [SerializeField] private hapticFeedback haptics;
+
     [Header("Game Balance")]
     [SerializeField, Range(1, 12)]
     private int firstDayCustomers = 3;
@@ -332,6 +338,11 @@ public class gameplayController : MonoBehaviour
 
         parcelResultPanel.SetActive(true);
 
+        if (perfectParcel && haptics != null)
+        {
+            haptics.playPerfectParcel();
+        }
+
         Debug.Log(
             "Parcel completed: " + accuracy +
             "% | Reward: " + reward +
@@ -408,6 +419,16 @@ public class gameplayController : MonoBehaviour
         ? "NEXT DAY"
         : "RETRY";
 
+        setDayEndMessageLayout(success);
+
+        // Only successful days allow upgrade purchases.
+        upgradeShop.gameObject.SetActive(success);
+
+        if (success)
+        {
+            refreshShopSummary();
+        }
+
         dayEndPanel.SetActive(true);
     }
 
@@ -470,5 +491,154 @@ public class gameplayController : MonoBehaviour
         continueButton.onClick.RemoveListener(continueAfterParcel);
 
         dayActionButton.onClick.RemoveListener(handleDayAction);
+    }
+
+    public int getMoney()
+    {
+        return money;
+    }
+
+    public int getUpgradeLevel(int stationIndex)
+    {
+        switch (stationIndex)
+        {
+            case 0:
+                return upgrades.boxStationLevel;
+
+            case 1:
+                return upgrades.protectionStationLevel;
+
+            case 2:
+                return upgrades.tapeStationLevel;
+
+            case 3:
+                return upgrades.postageStationLevel;
+
+            default:
+                return 0;
+        }
+    }
+
+    public int getUpgradeCost(int stationIndex)
+    {
+        switch (getUpgradeLevel(stationIndex))
+        {
+            case 1:
+                return 20;
+
+            case 2:
+                return 45;
+
+            case 3:
+                return 90;
+
+            default:
+                return 0;
+        }
+    }
+
+    public bool tryPurchaseStationUpgrade(
+        int stationIndex)
+    {
+        // Upgrades may only be purchased after
+        // successfully completing a day.
+
+        if (currentState != GameState.DayComplete)
+        {
+            return false;
+        }
+
+        int currentLevel =
+        getUpgradeLevel(stationIndex);
+
+        // Reject invalid station indices and max levels.
+
+        if (currentLevel < 1 || currentLevel >= 4)
+        {
+            return false;
+        }
+
+        int cost = getUpgradeCost(stationIndex);
+
+        // Always validate money inside the game controller.
+        // A disabled UI button alone is not enough.
+
+        if (cost <= 0 || money < cost)
+        {
+            return false;
+        }
+
+        money -= cost;
+
+        switch (stationIndex)
+        {
+            case 0:
+                upgrades.boxStationLevel++;
+                break;
+
+            case 1:
+                upgrades.protectionStationLevel++;
+                break;
+
+            case 2:
+                upgrades.tapeStationLevel++;
+                break;
+
+            case 3:
+                upgrades.postageStationLevel++;
+                break;
+        }
+
+        refreshShopSummary();
+
+        Debug.Log(
+            "Station " + stationIndex +
+            " upgraded to level " +
+            getUpgradeLevel(stationIndex) +
+            " | Cost: " + cost +
+            " | Money remaining: " + money);
+
+        return true;
+    }
+
+    private void refreshShopSummary()
+    {
+        dayEndMessage.text =
+        "Money: " + money + " coins\n" +
+
+        "Customers: " + completedCustomers +
+        "/" + customerQuota +
+
+        " | Strikes: " + strikes +
+        "/" + maximumStrikes;
+    }
+
+    private void setDayEndMessageLayout(bool success)
+    {
+        RectTransform messageRect =
+        dayEndMessage.rectTransform;
+
+        if (success)
+        {
+            messageRect.anchorMin =
+            new Vector2(0.08f, 0.66f);
+
+            messageRect.anchorMax =
+            new Vector2(0.92f, 0.81f);
+        }
+        else
+        {
+            // Use the centre of the screen when
+            // the upgrade shop is not visible.
+
+            messageRect.anchorMin =
+            new Vector2(0.10f, 0.25f);
+
+            messageRect.anchorMax =
+            new Vector2(0.90f, 0.78f);
+        }
+
+        messageRect.offsetMin = Vector2.zero;
+        messageRect.offsetMax = Vector2.zero;
     }
 }
