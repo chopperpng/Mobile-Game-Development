@@ -189,7 +189,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: START GAME
+  m_Text: PLAY/CONTINUE
 --- !u!222 &284614755
 CanvasRenderer:
   m_ObjectHideFlags: 0
