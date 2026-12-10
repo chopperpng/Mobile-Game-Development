@@ -5,6 +5,7 @@ public class hapticFeedback : MonoBehaviour
 {
     [Header("Settings UI")]
     [SerializeField] private TMP_Text hapticsButtonText;
+    [SerializeField] private TMP_Text pauseHapticsButtonText;
 
     private const string preferenceKey =
     "PackUp.HapticsEnabled";
@@ -19,7 +20,6 @@ public class hapticFeedback : MonoBehaviour
 
     private void Awake()
     {
-        // Vibration is enabled by default.
         hapticsEnabled =
         PlayerPrefs.GetInt(preferenceKey, 1) == 1;
 
@@ -30,7 +30,6 @@ public class hapticFeedback : MonoBehaviour
     {
         hapticsEnabled = !hapticsEnabled;
 
-        // Store the player's preference between sessions.
         PlayerPrefs.SetInt(
             preferenceKey,
             hapticsEnabled ? 1 : 0);
@@ -46,12 +45,18 @@ public class hapticFeedback : MonoBehaviour
 
     private void refreshSettingsText()
     {
+        string settingText = hapticsEnabled
+        ? "VIBRATION: ON"
+        : "VIBRATION: OFF";
+
         if (hapticsButtonText != null)
         {
-            hapticsButtonText.text =
-            hapticsEnabled
-            ? "VIBRATION: ON"
-            : "VIBRATION: OFF";
+            hapticsButtonText.text = settingText;
+        }
+
+        if (pauseHapticsButtonText != null)
+        {
+            pauseHapticsButtonText.text = settingText;
         }
     }
 
@@ -67,7 +72,6 @@ public class hapticFeedback : MonoBehaviour
 
         try
         {
-            // Check whether the device has a vibrator.
             using (AndroidJavaClass unityPlayer =
             new AndroidJavaClass(
                 "com.unity3d.player.UnityPlayer"))
@@ -94,8 +98,6 @@ public class hapticFeedback : MonoBehaviour
         }
         catch (System.Exception exception)
         {
-            // Haptics are optional. A hardware or
-            // platform failure must not stop gameplay.
             unavailableThisSession = true;
 
             Debug.LogWarning(
@@ -120,8 +122,6 @@ public class hapticFeedback : MonoBehaviour
 
         #else
 
-        // Allows the gameplay event to be verified
-        // in the Editor without requiring hardware.
         Debug.Log(
             "Perfect parcel haptic event - Editor.");
 

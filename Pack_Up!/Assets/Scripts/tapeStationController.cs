@@ -361,4 +361,16 @@ IInitializePotentialDragHandler, IEndDragHandler
             if (isActiveAndEnabled) refreshUI("Tape cancelled");
         }
     }
+
+    public void cancelPendingGesture()
+    {
+        if (!swipeInProgress)
+        {
+            return;
+        }
+
+        cancelSwipe();
+
+        refreshUI("Tape cancelled");
+    }
 }

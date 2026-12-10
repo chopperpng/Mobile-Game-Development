@@ -157,7 +157,7 @@ public class boxDragHandler : MonoBehaviour,
             }
         }
 
-        private void OnDisable()
+        public void cancelPendingGesture()
         {
             if (!isDragging)
             {
@@ -167,8 +167,14 @@ public class boxDragHandler : MonoBehaviour,
             isDragging = false;
 
             returnBoxToTable();
+
             placedBox.gameObject.SetActive(false);
 
             boxController.cancelBoxPlacement();
+        }
+
+        private void OnDisable()
+        {
+            cancelPendingGesture();
         }
     }
